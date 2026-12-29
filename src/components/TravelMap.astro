@@ -121,7 +121,7 @@ const faqItems = copy.faq.map(([q, a]) => ({ q, a }));
                   <div class="stop-links">
                     <a class="map-link" href={destination} aria-label={`${directions} · ${name}`}>{directions}</a>
                     {links.guide && <a class="map-link" href={guidePaths[links.guide][locale]}>{guide} · {translations[locale].guidesNav[links.guide]}</a>}
-                    <a class="map-link" href={links.official} aria-label={`${official} · ${name}`}>{official}</a>
+                    {links.official && <a class="map-link" href={links.official} aria-label={`${official} · ${name}`}>{official}</a>}
                   </div>
                 </li>
               );

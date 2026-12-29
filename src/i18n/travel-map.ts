@@ -1,6 +1,6 @@
 import type { GuideKey, Locale } from './config';
 
-export const stopLinks: Record<string, { official: string; guide?: GuideKey }> = {
+export const stopLinks: Record<string, { official?: string; guide?: GuideKey }> = {
   gaya: { official: 'https://sabahtourism.com/destination/gaya-street-sunday-market/?locale=en' },
   atkinson: { official: 'https://signalhill.my/visitor-information', guide: 'atkinson-clock-tower' },
   signal: { official: 'https://signalhill.my/visitor-information' },
@@ -12,7 +12,7 @@ export const stopLinks: Record<string, { official: string; guide?: GuideKey }> =
   aru: { official: 'https://sabahtourism.com/destination/tanjung-aru-beach/?locale=en' },
   art: { official: 'https://sabahartgallery.sabah.gov.my/contact-details' },
   science: { official: 'https://petrosains.com.my/playsmart/playsmart-kota-kinabalu/' },
-  park: { official: 'https://elandskap.jln.gov.my/taman/eyJpdiI6ImtjMytJVGN2aFlJR0p2ZG9zOE5iUXc9PSIsInZhbHVlIjoiVytQRDE2MjVjRU9aeUZ4VDJFY1RZdz09IiwibWFjIjoiOWNmYzQzZDc0YjA0ODVhMWY1ZjM2OGRmYWE2YmZjZWE5YjVjMDQwNWI3NjYyNTZiZTUwZWU3YTIzOTUyMDkwNiJ9' },
+  park: {},
   mari: { official: 'https://www.marimariculturalvillage.my/mmcv.html' },
   kobuni: { official: 'https://sabahtourism.com/destination/homestay-desa-cinta-kobuni/rural-product/' },
 };
