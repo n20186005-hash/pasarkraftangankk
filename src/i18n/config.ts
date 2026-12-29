@@ -112,6 +112,11 @@ export const GUIDE_MODULES: { id: string; label: Record<Locale, string>; guides:
 export const pagePaths = {
   home: localePaths,
   ...guidePaths,
+  'travel-map': {
+    ms: '/travel-map/',
+    en: '/en/travel-map/',
+    zh: '/zh/travel-map/',
+  },
 };
 
 export type PageKey = keyof typeof pagePaths;
@@ -119,3 +124,9 @@ export type PageKey = keyof typeof pagePaths;
 export function isLocale(value: unknown): value is Locale {
   return LOCALES.includes(value as Locale);
 }
+
+export const mapEntry: Record<Locale, string> = {
+  ms: 'Peta Kota Kinabalu: 5 laluan',
+  en: 'Kota Kinabalu map: 5 routes',
+  zh: '亚庇旅游地图：5 条路线',
+};

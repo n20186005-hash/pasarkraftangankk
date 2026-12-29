@@ -1,0 +1,194 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/consts';
+import { guidePaths, mapEntry, type Locale } from '@/i18n/config';
+import { mapCopy, stopLinks, travelSources } from '@/i18n/travel-map';
+import { translations } from '@/i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = mapCopy[locale];
+const [north, mapTitle, mapNote, choose, official, guide, marketPin, tips, faq, related] = copy.labels;
+const [sea, bay, city, luyang, aru, inanam, market] = copy.areas;
+const directions = { ms: 'Pandu arah', en: 'Directions', zh: '查导航' }[locale];
+const routes = [
+  { id: 'heritage', colour: '#923b19', path: 'M130 137 Q138 143 144 150 T151 134', pins: [[130, 137], [144, 150], [151, 134]], badge: [168, 150] },
+  { id: 'wetlands', colour: '#18623e', path: 'M165 110 Q167 90 173 76 T199 65', pins: [[165, 110], [173, 76], [199, 65]], badge: [209, 86] },
+  { id: 'coast', colour: '#105591', path: 'M119 129 Q115 143 110 159 Q103 189 78 229', pins: [[119, 129], [110, 159], [78, 229]], badge: [102, 208] },
+  { id: 'family', colour: '#6e4182', path: 'M150 204 Q158 200 167 193 T179 199', pins: [[150, 204], [167, 193], [179, 199]], badge: [185, 216] },
+  { id: 'villages', colour: '#674e13', path: 'M110 159 Q156 169 199 131 T242 99 L254 109', pins: [[110, 159], [242, 99], [254, 109]], badge: [247, 128] },
+];
+
+const navigationQueries: Record<string, string> = {
+  gaya: 'Jalan Gaya, Kota Kinabalu',
+  atkinson: 'Atkinson Clock Tower, Kota Kinabalu',
+  signal: 'Signal Hill Trail, Lorong Dewan, Kota Kinabalu',
+  wetlands: 'Kota Kinabalu Wetland Ramsar Site, Sabah',
+  likas: 'Taman Awam Teluk Likas, Kota Kinabalu',
+  mosque: 'Masjid Bandaraya Kota Kinabalu, Jalan Pasir',
+  jesselton: 'Jesselton Point Ferry Terminal, Kota Kinabalu',
+  aru: 'Tanjung Aru Beach, Kota Kinabalu',
+  art: 'Sabah Art Gallery, Kota Kinabalu',
+  science: 'Petrosains PlaySmart, Sabah State Library headquarters, Jalan Tasik, Luyang',
+  park: 'Taman Ujana Rimba Tropika, Kota Kinabalu',
+  mari: 'Mari Mari Cultural Village, Kionsom, Inanam',
+  kobuni: 'Homestay Desa Cinta Kobuni, Inanam',
+};
+
+const relatedGuides = ['half-day-itinerary', 'itinerary', 'best-time', 'seafood-near-market', 'airport-to-market'] as const;
+const faqItems = copy.faq.map(([q, a]) => ({ q, a }));
+---
+
+<BaseLayout locale={locale} pageKey="travel-map" title={copy.title} description={copy.description} loadMeasurement={false}
+  faq={faqItems} breadcrumbs={[{ name: mapEntry[locale], pageKey: 'travel-map' }]} schema="guide">
+  <div class="container map-guide">
+    <header class="max-w-3xl">
+      <h1 class="section-title">{copy.title}</h1>
+      <p class="mt-4 leading-relaxed">{copy.intro}</p>
+    </header>
+
+    <div class="map-overview my-8">
+      <figure class="map-figure">
+        <svg viewBox="0 0 280 270" role="img" aria-labelledby="route-map-title" aria-describedby="route-map-note" xmlns="http://www.w3.org/2000/svg">
+          <title id="route-map-title">{mapTitle}</title>
+          <rect width="280" height="270" fill="#dceef1" />
+          <path d="M191 0 L280 0 V270 H56 C61 248 71 231 81 217 C89 202 88 189 98 173 C104 161 108 142 119 126 C131 111 125 97 145 85 C159 76 152 62 170 45 C181 34 184 14 191 0Z" fill="#fff3d9" stroke="#679494" stroke-width="2" />
+          <path d="M22 119 Q41 96 57 109 Q72 115 68 129 Q49 133 39 142 Q20 142 22 119Z" fill="#c2dac6" />
+          <path d="M202 133 Q230 133 253 155 M203 146 Q237 147 266 174 M211 161 Q246 169 275 190" fill="none" stroke="#dcc595" stroke-width="1.5" />
+          <g class="map-labels">
+            <text x="12" y="73" textLength={locale === 'ms' ? 140 : undefined} lengthAdjust="spacingAndGlyphs">{sea}</text>
+            <text x="79" y="42">{bay}</text>
+            <text x="45" y="119">{city}</text>
+            <text x="188" y="195">{luyang}</text>
+            <text x="85" y="250">{aru}</text>
+            <text x="224" y="76">{inanam}</text>
+            <text x="12" y="17">{north}</text>
+            <path d="M30 25 L23 40 L30 37 L37 40 Z" fill="#1f3e48" />
+          </g>
+          {routes.map((route, index) => (
+            <g stroke={route.colour}>
+              <path d={route.path} stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round" fill="none" />
+              {route.pins.map(([x, y]) => <circle cx={x} cy={y} r="4" fill="white" stroke-width="2" />)}
+              <circle cx={route.badge[0]} cy={route.badge[1]} r="11" fill={route.colour} />
+              <text class="map-number" x={route.badge[0]} y={route.badge[1]}>{index + 1}</text>
+            </g>
+          ))}
+          <path d="M110 159 H96 L86 171 H14" fill="none" stroke="#183640" stroke-width="1.5" />
+          <text class="map-labels" x="12" y="190" textLength={locale === 'ms' ? 106 : undefined} lengthAdjust="spacingAndGlyphs">{locale === 'en' ? 'Market' : market}</text>
+        </svg>
+        <figcaption id="route-map-note">
+          {mapNote}
+          <a class="map-link" href={SITE.mapsUrl}>{marketPin}</a>
+        </figcaption>
+      </figure>
+
+      <nav class="route-nav" aria-labelledby="route-nav-heading">
+        <h2 id="route-nav-heading">{choose}</h2>
+        <ol>
+          {copy.routes.map((route, index) => (
+            <li>
+              <a href={`#${routes[index].id}`}>
+                <span class="route-number" style={{ backgroundColor: routes[index].colour }} aria-hidden="true">{index + 1}</span>
+                <span><strong>{route.name}</strong><span class="timing">{route.timing}</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </div>
+
+    <div class="route-stack">
+      {copy.routes.map((route, index) => (
+        <section class="card route-card" id={routes[index].id} tabindex="-1" aria-labelledby={`${routes[index].id}-title`}>
+          <h2 id={`${routes[index].id}-title`} class="route-heading">
+            <span class="route-number" style={{ backgroundColor: routes[index].colour }}>{index + 1}</span>
+            {route.name}
+          </h2>
+          <p class="timing">{route.timing}</p>
+          <p>{route.intro}</p>
+          <ol class="stops" role="list">
+            {route.stops.map(([key, name, duration, transfer, visit]) => {
+              const links = stopLinks[key];
+              const destination = key === 'market' ? SITE.mapsUrl :
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(navigationQueries[key])}`;
+              return (
+                <li class="stop">
+                  <h3>{name} <span class="timing">· {duration}</span></h3>
+                  <p>{transfer} {visit}</p>
+                  <div class="stop-links">
+                    <a class="map-link" href={destination} aria-label={`${directions} · ${name}`}>{directions}</a>
+                    {links.guide && <a class="map-link" href={guidePaths[links.guide][locale]}>{guide} · {translations[locale].guidesNav[links.guide]}</a>}
+                    <a class="map-link" href={links.official} aria-label={`${official} · ${name}`}>{official}</a>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <p class="route-advice">{route.practical}</p>
+        </section>
+      ))}
+    </div>
+
+    <section class="my-10">
+      <h2 class="section-title">{tips}</h2>
+      <dl class="travel-tips">
+        {copy.tips.map(([label, detail]) => <div><dt>{label}</dt><dd>{detail}</dd></div>)}
+      </dl>
+      <ul class="source-list">
+        {copy.sources.map((label, i) => <li><a class="map-link" href={travelSources[i]}>{label}</a></li>)}
+      </ul>
+    </section>
+
+    <section class="my-10">
+      <h2 class="section-title">{faq}</h2>
+      {copy.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </section>
+
+    <section class="my-10">
+      <h2 class="section-title">{related}</h2>
+      <ul class="source-list">
+        {relatedGuides.map((id) => <li><a class="map-link" href={guidePaths[id][locale]}>{translations[locale].guidesNav[id]}</a></li>)}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .map-guide { max-width: 74rem; padding-block: 2.5rem; color: #183640; }
+  .map-overview { display: grid; gap: 1.25rem; }
+  .map-figure { max-width: 38rem; min-width: 0; overflow: hidden; border: 1px solid #b7cec9; border-radius: 1rem; background: #fff9eb; }
+  .map-figure svg { display: block; width: 100%; height: auto; }
+  .map-figure figcaption { padding: .75rem; }
+  .map-figure figcaption a { margin-inline-start: .4rem; }
+  .map-labels { font: 650 15px system-ui, sans-serif; fill: #183640; }
+  .map-number { font: bold 16px system-ui, sans-serif; fill: white; stroke: none; text-anchor: middle; dominant-baseline: central; }
+  .route-nav { min-width: 0; }
+  .route-nav h2, .route-heading { font-weight: 750; font-size: 1.35rem; }
+  .route-nav ol { display: grid; gap: .55rem; margin-top: .65rem; }
+  .route-nav a { display: flex; align-items: center; gap: .65rem; min-height: 48px; padding: .5rem .75rem; border: 1px solid #b7cec9; border-radius: .6rem; background: #fffdf6; }
+  .route-nav a:hover, .route-nav a:focus-visible { background: #e9f4f1; }
+  .route-number { flex: 0 0 1.65rem; display: inline-grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; color: white; font-size: .95rem; line-height: 1; }
+  .route-stack { display: grid; gap: 1.25rem; }
+  .route-card { padding: clamp(1rem, 3vw, 2rem); scroll-margin-top: 9rem; overflow-wrap: anywhere; }
+  .route-card:target { outline: 2px solid #346762; }
+  .route-heading { display: flex; align-items: center; gap: .6rem; }
+  .timing { display: block; font-size: .92rem; color: #435e65; }
+  .route-card > p { margin-top: .4rem; }
+  .stops { display: grid; gap: .75rem; margin-block: 1rem; list-style: decimal; padding-inline-start: 1.3rem; }
+  .stop h3, .travel-tips dt { font-weight: 700; }
+  .stop h3 .timing { display: inline; font-weight: 500; }
+  .stop-links, .source-list { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+  .map-link { display: inline-flex; align-items: center; min-height: 44px; color: #155460; text-decoration: underline; text-underline-offset: .2em; }
+  .route-advice { border-inline-start: 3px solid #39756e; padding-inline-start: .7rem; }
+  .travel-tips { display: grid; gap: .75rem; margin-block: 1rem; }
+  details { border-bottom: 1px solid #b7cec9; padding-block: .25rem; }
+  summary { cursor: pointer; font-weight: 700; padding-block: .55rem; }
+  details p { padding-bottom: .75rem; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid #174c4a; outline-offset: 3px; }
+  @media (min-width: 52rem) {
+    .map-overview { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+  }
+</style>
